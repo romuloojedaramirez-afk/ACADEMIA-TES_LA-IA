@@ -1,0 +1,2833 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ERP — Academia Neuro IA · TES-LA PRO</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root {
+    --bg:        #0B0D14;
+    --surface:   #12151F;
+    --card:      #181C2A;
+    --border:    #242840;
+    --accent:    #6C63FF;
+    --accent2:   #00E5C3;
+    --accent3:   #FF6B6B;
+    --gold:      #FFD166;
+    --text:      #E8EAF0;
+    --muted:     #7B82A0;
+    --font:      'Space Grotesk', sans-serif;
+    --mono:      'JetBrains Mono', monospace;
+    --radius:    12px;
+    --radius-sm: 8px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.6;
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 240px;
+    min-height: 100vh;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 100;
+  }
+
+  .sidebar-logo {
+    padding: 24px 20px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-logo .logo-mark {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent2);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .sidebar-logo h1 {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .sidebar-logo span { color: var(--accent); }
+
+  .sidebar-nav {
+    flex: 1;
+    padding: 16px 12px;
+    overflow-y: auto;
+  }
+
+  .nav-section {
+    margin-bottom: 24px;
+  }
+  .nav-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 8px;
+    margin-bottom: 6px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 13.5px;
+    font-weight: 500;
+    transition: all 0.15s;
+    border: 1px solid transparent;
+    margin-bottom: 2px;
+  }
+  .nav-item:hover { background: var(--card); color: var(--text); }
+  .nav-item.active {
+    background: linear-gradient(135deg, rgba(108,99,255,0.18), rgba(0,229,195,0.08));
+    border-color: rgba(108,99,255,0.3);
+    color: var(--text);
+  }
+  .nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+
+  .sidebar-footer {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .sidebar-footer strong { color: var(--accent2); }
+
+  /* ── MAIN ── */
+  .main {
+    margin-left: 240px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    height: 60px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .topbar-title { font-size: 16px; font-weight: 600; }
+  .topbar-actions { display: flex; align-items: center; gap: 12px; }
+  .badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 100px;
+    font-weight: 600;
+  }
+  .badge-purple { background: rgba(108,99,255,0.2); color: var(--accent); }
+  .badge-teal   { background: rgba(0,229,195,0.15); color: var(--accent2); }
+  .badge-red    { background: rgba(255,107,107,0.2); color: var(--accent3); }
+  .badge-gold   { background: rgba(255,209,102,0.2); color: var(--gold); }
+
+  /* ── PAGE ── */
+  .page { display: none; padding: 28px; }
+  .page.active { display: block; }
+
+  /* ── GRID ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── STAT CARDS ── */
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent-color, var(--accent));
+  }
+  .stat-label { font-size: 12px; color: var(--muted); margin-bottom: 8px; font-weight: 500; }
+  .stat-value { font-size: 32px; font-weight: 700; font-family: var(--mono); line-height: 1; margin-bottom: 6px; }
+  .stat-sub { font-size: 12px; color: var(--muted); }
+  .stat-icon { position: absolute; top: 18px; right: 18px; font-size: 28px; opacity: 0.2; }
+
+  /* ── TABLE ── */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  td {
+    padding: 11px 14px;
+    border-bottom: 1px solid rgba(36,40,64,0.6);
+    font-size: 13.5px;
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(108,99,255,0.04); }
+
+  /* ── AVATAR ── */
+  .avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: white;
+    flex-shrink: 0;
+  }
+
+  /* ── PROGRESS ── */
+  .progress-bar {
+    height: 6px;
+    background: var(--border);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 100px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.6s ease;
+  }
+
+  /* ── SECTION HEADER ── */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .section-header h2 {
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  /* ── BTN ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+  }
+  .btn-primary:hover { background: #7c74ff; }
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--text); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  /* ── INPUT ── */
+  input, select, textarea {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    font-family: var(--font);
+    font-size: 13px;
+    outline: none;
+    width: 100%;
+    transition: border-color 0.15s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  select option { background: var(--card); }
+
+  /* ── FORM GROUP ── */
+  .form-group { margin-bottom: 14px; }
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    width: 540px;
+    max-width: 95vw;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .modal-title { font-size: 18px; font-weight: 700; }
+  .modal-close {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 20px;
+    cursor: pointer;
+    padding: 4px;
+    line-height: 1;
+  }
+  .modal-close:hover { color: var(--text); }
+
+  /* ── MODULE TIMELINE ── */
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .timeline-item {
+    display: flex;
+    gap: 16px;
+    padding-bottom: 20px;
+    position: relative;
+  }
+  .timeline-item:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 17px;
+    top: 36px;
+    bottom: 0;
+    width: 2px;
+    background: var(--border);
+  }
+  .timeline-dot {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+    border: 2px solid var(--border);
+    background: var(--card);
+    z-index: 1;
+  }
+  .timeline-dot.done { border-color: var(--accent2); background: rgba(0,229,195,0.1); }
+  .timeline-dot.active { border-color: var(--accent); background: rgba(108,99,255,0.15); }
+  .timeline-content { flex: 1; padding-top: 6px; }
+  .timeline-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .timeline-meta { font-size: 12px; color: var(--muted); }
+
+  /* ── SCORE RING ── */
+  .score-ring {
+    position: relative;
+    width: 80px; height: 80px;
+  }
+  .score-ring svg { transform: rotate(-90deg); }
+  .score-ring .score-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .score-ring .score-label {
+    font-size: 9px;
+    color: var(--muted);
+    font-family: var(--font);
+    margin-top: -2px;
+  }
+
+  /* ── CHIP ── */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 100px;
+    white-space: nowrap;
+  }
+  .chip-purple { background: rgba(108,99,255,0.2); color: #a09bff; }
+  .chip-teal   { background: rgba(0,229,195,0.15); color: var(--accent2); }
+  .chip-red    { background: rgba(255,107,107,0.2); color: #ff8f8f; }
+  .chip-gold   { background: rgba(255,209,102,0.2); color: var(--gold); }
+  .chip-gray   { background: rgba(123,130,160,0.2); color: var(--muted); }
+
+  /* ── NOTIFICATION DOT ── */
+  .notif-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent3);
+    display: inline-block;
+  }
+
+  /* ── ALERT ── */
+  .alert {
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    margin-bottom: 16px;
+    border-left: 3px solid;
+  }
+  .alert-info { background: rgba(108,99,255,0.1); border-color: var(--accent); color: #b5b1ff; }
+  .alert-warn { background: rgba(255,209,102,0.1); border-color: var(--gold); color: var(--gold); }
+
+  /* ── RUBRIC ── */
+  .rubric-level {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 8px;
+    border: 1px solid var(--border);
+  }
+  .rubric-icon { font-size: 20px; }
+  .rubric-range {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    min-width: 60px;
+  }
+  .rubric-desc { font-size: 13px; color: var(--muted); }
+
+  /* ── WEEK CARD ── */
+  .week-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .week-card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    background: var(--card);
+    cursor: pointer;
+    user-select: none;
+  }
+  .week-card-header:hover { background: rgba(108,99,255,0.05); }
+  .week-badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--border);
+    color: var(--muted);
+  }
+  .week-card-body {
+    padding: 16px 18px;
+    border-top: 1px solid var(--border);
+    display: none;
+  }
+  .week-card-body.open { display: block; }
+
+  /* ── NOTA INPUT ── */
+  .nota-input {
+    width: 64px;
+    text-align: center;
+    font-family: var(--mono);
+    font-weight: 600;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  /* ── TABS ── */
+  .tabs { display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 0; }
+  .tab {
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.15s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* ── GRADIENT TEXT ── */
+  .grad { background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+  /* ── SEARCH ── */
+  .search-wrap { position: relative; }
+  .search-wrap input { padding-left: 36px; }
+  .search-wrap .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px;
+    color: var(--muted);
+  }
+  .empty-state .empty-icon { font-size: 40px; margin-bottom: 12px; }
+
+  /* ── CERTIFICADO ── */
+  .cert-card {
+    background: linear-gradient(135deg, rgba(108,99,255,0.15), rgba(0,229,195,0.08));
+    border: 1px solid rgba(108,99,255,0.3);
+    border-radius: var(--radius);
+    padding: 24px;
+    text-align: center;
+  }
+  .cert-card .cert-icon { font-size: 48px; margin-bottom: 12px; }
+  .cert-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+  .cert-card p { color: var(--muted); font-size: 13px; }
+
+  /* Responsive hint */
+  @media (max-width: 900px) {
+    .sidebar { width: 60px; }
+    .sidebar-logo h1, .nav-item span, .nav-label, .sidebar-footer { display: none; }
+    .main { margin-left: 60px; }
+    .grid-4, .grid-3 { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* ── AUTH SCREEN ── */
+  #auth-screen {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #auth-screen.hidden { display: none; }
+
+  .auth-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px 36px;
+    width: 420px;
+    max-width: 95vw;
+    position: relative;
+    overflow: hidden;
+  }
+  .auth-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+  .auth-logo {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .auth-logo .logo-mark {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent2);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .auth-logo h1 {
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .auth-logo h1 span { color: var(--accent); }
+  .auth-logo p { color: var(--muted); font-size: 13px; margin-top: 6px; }
+
+  .auth-tabs {
+    display: flex;
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 4px;
+    margin-bottom: 24px;
+  }
+  .auth-tab {
+    flex: 1;
+    text-align: center;
+    padding: 8px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+  .auth-tab.active {
+    background: var(--card);
+    color: var(--text);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+
+  .auth-pane { display: none; }
+  .auth-pane.active { display: block; }
+
+  .auth-error {
+    background: rgba(255,107,107,0.12);
+    border: 1px solid rgba(255,107,107,0.3);
+    color: #ff8f8f;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .auth-error.show { display: block; }
+
+  .auth-success {
+    background: rgba(0,229,195,0.12);
+    border: 1px solid rgba(0,229,195,0.3);
+    color: var(--accent2);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .auth-success.show { display: block; }
+
+  .btn-full { width: 100%; justify-content: center; padding: 11px; font-size: 14px; }
+
+  .auth-footer {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* user badge in topbar */
+  .user-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .user-badge .uavatar {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: white;
+  }
+  .btn-logout {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: var(--font);
+    transition: all 0.15s;
+  }
+  .btn-logout:hover { border-color: var(--accent3); color: var(--accent3); }
+
+  /* ── PAYMENT SCREEN ── */
+  #payment-screen {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    z-index: 9998;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    overflow-y: auto;
+    padding: 24px;
+  }
+  #payment-screen.visible { display: flex; }
+
+  .payment-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px 36px;
+    width: 480px;
+    max-width: 100%;
+    position: relative;
+    overflow: hidden;
+  }
+  .payment-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #00B1EA, #009EE3, #00E5C3);
+  }
+
+  .payment-logo {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .payment-logo .mp-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0,177,234,0.12);
+    border: 1px solid rgba(0,177,234,0.3);
+    border-radius: 100px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #00B1EA;
+    margin-bottom: 14px;
+  }
+  .payment-logo h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .payment-logo p { font-size: 13px; color: var(--muted); }
+
+  /* Plan Cards */
+  .plan-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .plan-card {
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .plan-card:hover { border-color: var(--accent); background: rgba(108,99,255,0.05); }
+  .plan-card.selected {
+    border-color: var(--accent);
+    background: rgba(108,99,255,0.1);
+  }
+  .plan-card.selected::after {
+    content: '✓';
+    position: absolute;
+    top: 10px; right: 12px;
+    width: 20px; height: 20px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: white;
+  }
+  .plan-card.popular {
+    border-color: var(--gold);
+  }
+  .plan-card.popular.selected {
+    background: rgba(255,209,102,0.1);
+  }
+  .plan-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 100px;
+    background: rgba(255,209,102,0.2);
+    color: var(--gold);
+    display: inline-block;
+    margin-bottom: 8px;
+  }
+  .plan-name { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .plan-price {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .plan-price.gold-price { color: var(--gold); }
+  .plan-period { font-size: 11px; color: var(--muted); margin-bottom: 10px; }
+  .plan-features { font-size: 12px; color: var(--muted); line-height: 1.8; }
+  .plan-features span { display: block; }
+
+  /* Payment methods */
+  .pay-section-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 12px;
+  }
+  .pay-methods {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .pay-method {
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 10px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .pay-method:hover { border-color: var(--accent2); background: rgba(0,229,195,0.05); }
+  .pay-method.selected {
+    border-color: var(--accent2);
+    background: rgba(0,229,195,0.08);
+  }
+  .pay-method.selected::after {
+    content: '✓';
+    position: absolute;
+    top: 6px; right: 8px;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--accent2);
+  }
+  .pay-icon { font-size: 26px; margin-bottom: 6px; }
+  .pay-name { font-size: 12px; font-weight: 700; }
+  .pay-desc { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  /* Nequi color */
+  .pay-method[data-method="nequi"].selected { border-color: #7B2D8B; background: rgba(123,45,139,0.08); }
+  .pay-method[data-method="nequi"].selected::after { color: #7B2D8B; }
+  /* Yape color */
+  .pay-method[data-method="yape"].selected { border-color: #722ED1; background: rgba(114,46,209,0.08); }
+  .pay-method[data-method="yape"].selected::after { color: #722ED1; }
+  /* Plin color */
+  .pay-method[data-method="plin"].selected { border-color: #00C4B4; background: rgba(0,196,180,0.08); }
+  .pay-method[data-method="plin"].selected::after { color: #00C4B4; }
+
+  .payment-summary {
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    font-size: 13px;
+  }
+  .payment-summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    color: var(--muted);
+  }
+  .payment-summary-row:last-child {
+    margin-bottom: 0;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    font-weight: 700;
+    color: var(--text);
+    font-size: 15px;
+  }
+  .payment-summary-row .amount { font-family: var(--mono); font-weight: 700; }
+
+  .pay-error {
+    background: rgba(255,107,107,0.12);
+    border: 1px solid rgba(255,107,107,0.3);
+    color: #ff8f8f;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    margin-bottom: 14px;
+    display: none;
+  }
+  .pay-error.show { display: block; }
+
+  .mp-secure {
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  /* Yape instruction box */
+  .yape-instruction-box {
+    background: rgba(114,46,209,0.08);
+    border: 1px solid rgba(114,46,209,0.25);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .yape-steps { display: flex; flex-direction: column; gap: 8px; }
+  .yape-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .ystep-num {
+    min-width: 22px; height: 22px;
+    background: rgba(114,46,209,0.3);
+    color: #c4a0f5;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  /* Waiting pulse */
+  .waiting-pulse {
+    position: relative;
+    width: 70px; height: 70px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pulse-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 3px solid var(--accent);
+    animation: pulse-anim 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse-anim {
+    0%   { transform: scale(0.8); opacity: 1; }
+    100% { transform: scale(1.5); opacity: 0; }
+  }
+
+  /* Admin Panel (inside ERP) */
+  .admin-pay-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .admin-pay-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .pending-request {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .pending-request:last-child { border-bottom: none; }
+  .pending-info { flex: 1; }
+  .pending-name { font-weight: 700; font-size: 14px; margin-bottom: 3px; }
+  .pending-meta { font-size: 12px; color: var(--muted); }
+  .pending-code {
+    font-family: var(--mono);
+    font-size: 13px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    border-radius: 6px;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+  }
+  .btn-approve {
+    background: rgba(0,229,195,0.15);
+    color: var(--accent2);
+    border: 1px solid rgba(0,229,195,0.3);
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: var(--font);
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn-approve:hover { background: rgba(0,229,195,0.25); }
+  .btn-reject {
+    background: rgba(255,107,107,0.12);
+    color: var(--accent3);
+    border: 1px solid rgba(255,107,107,0.25);
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: var(--font);
+    transition: all 0.15s;
+  }
+  .btn-reject:hover { background: rgba(255,107,107,0.22); }
+
+  /* Success overlay */
+  #pay-success-screen {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    z-index: 10000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 40px;
+  }
+  #pay-success-screen.visible { display: flex; }
+  .pay-success-icon { font-size: 72px; margin-bottom: 20px; animation: pop 0.4s ease; }
+  @keyframes pop {
+    0% { transform: scale(0.5); opacity: 0; }
+    70% { transform: scale(1.15); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .pay-success-title { font-size: 26px; font-weight: 700; margin-bottom: 10px; }
+  .pay-success-sub { font-size: 15px; color: var(--muted); max-width: 360px; margin-bottom: 28px; }
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="auth-screen">
+
+<!-- PAYMENT SCREEN -->
+<div id="payment-screen">
+  <div class="payment-box" id="pay-step-plan">
+    <div class="payment-logo">
+      <div class="mp-badge">💳 Mercado Pagos · Pago seguro</div>
+      <h2>Elige tu <span style="color:var(--accent)">plan</span></h2>
+      <p>Activa tu acceso a la academia después del pago</p>
+    </div>
+    <div class="plan-grid">
+      <div class="plan-card selected" data-plan="mensual" data-price="99" onclick="selectPlan(this)">
+        <div class="plan-name">Mensual</div>
+        <div class="plan-price">S/ 99</div>
+        <div class="plan-period">por mes</div>
+        <div class="plan-features">
+          <span>✅ Acceso completo</span>
+          <span>✅ 12 módulos</span>
+          <span>✅ Certificado</span>
+        </div>
+      </div>
+      <div class="plan-card popular" data-plan="semestral" data-price="450" onclick="selectPlan(this)">
+        <div class="plan-badge">🔥 MÁS POPULAR</div>
+        <div class="plan-name">Semestral</div>
+        <div class="plan-price gold-price">S/ 450</div>
+        <div class="plan-period">6 meses — ahorras S/ 144</div>
+        <div class="plan-features">
+          <span>✅ Todo lo del mensual</span>
+          <span>✅ Soporte prioritario</span>
+          <span>✅ Proyectos extra</span>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-full" onclick="goToPayMethod()" style="background:linear-gradient(135deg,#6C63FF,#00E5C3)">
+      Continuar → Elegir método de pago
+    </button>
+    <div class="mp-secure">🔒 Pago seguro vía <strong style="color:#00B1EA;margin-left:3px">Mercado Pagos</strong></div>
+  </div>
+
+  <!-- STEP 2: Método + instrucciones Yape -->
+  <div class="payment-box" id="pay-step-method" style="display:none">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:22px">
+      <button onclick="backToPlan()" style="background:none;border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:6px 12px;cursor:pointer;font-family:var(--font);font-size:12px">← Volver</button>
+      <div>
+        <div style="font-size:16px;font-weight:700">Método de pago</div>
+        <div style="font-size:12px;color:var(--muted)">Plan seleccionado: <span id="method-plan-label" style="color:var(--accent2)">Mensual — S/ 99</span></div>
+      </div>
+    </div>
+
+    <!-- Método Yape via Mercado Pago -->
+    <div class="pay-section-title">Paga con Yape a través de Mercado Pagos</div>
+
+    <div class="yape-instruction-box">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+        <div style="font-size:32px">💜</div>
+        <div>
+          <div style="font-weight:700;font-size:15px">Yape · vía Mercado Pagos</div>
+          <div style="font-size:12px;color:var(--muted)">Pago seguro y directo</div>
+        </div>
+        <a href="https://link.mercadopago.com.pe/lcapro" target="_blank" class="btn btn-primary btn-sm" style="margin-left:auto;background:#722ED1;white-space:nowrap">
+          Abrir link de pago 🔗
+        </a>
+      </div>
+      <div class="yape-steps">
+        <div class="yape-step"><span class="ystep-num">1</span> Abre el link de Mercado Pagos o escanea el QR</div>
+        <div class="yape-step"><span class="ystep-num">2</span> Selecciona <strong>Yape</strong> como método de pago</div>
+        <div class="yape-step"><span class="ystep-num">3</span> Realiza el pago de <strong id="yape-amount">S/ 99</strong></div>
+        <div class="yape-step"><span class="ystep-num">4</span> Copia el <strong>código de operación</strong> que te da Yape</div>
+        <div class="yape-step"><span class="ystep-num">5</span> Pégalo abajo y envía para verificación</div>
+      </div>
+    </div>
+
+    <div class="form-group" style="margin-top:18px">
+      <label>Tu correo personal (recibirás confirmación aquí)</label>
+      <input type="email" id="pay-email" placeholder="ejemplo@gmail.com">
+    </div>
+
+    <div class="form-group">
+      <label>Código de operación Yape / Mercado Pagos</label>
+      <input type="text" id="pay-codigo" placeholder="Ej: MP-2025-784512 o YPE-9834761" style="font-family:var(--mono);letter-spacing:0.05em" oninput="this.value=this.value.toUpperCase()">
+      <div style="font-size:11px;color:var(--muted);margin-top:5px">⚠️ Cada código es de un solo uso. No se puede volver a registrar.</div>
+    </div>
+
+    <div class="pay-error" id="pay-error"></div>
+
+    <button class="btn btn-primary btn-full" onclick="submitCodigo()" id="btn-pay" style="background:linear-gradient(135deg,#722ED1,#00B1EA)">
+      💜 Enviar código para verificación →
+    </button>
+    <div class="mp-secure">🔒 Tu código será verificado por el administrador antes de activar tu acceso</div>
+  </div>
+
+  <!-- STEP 3: Esperando aprobación -->
+  <div class="payment-box" id="pay-step-waiting" style="display:none;text-align:center">
+    <div style="font-size:52px;margin-bottom:16px">⏳</div>
+    <div style="font-size:18px;font-weight:700;margin-bottom:10px">Verificando tu pago</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:20px">
+      Tu código fue enviado al administrador. Recibirás confirmación en <strong id="waiting-email" style="color:var(--accent2)"></strong> una vez aprobado.
+    </div>
+    <div class="waiting-pulse">
+      <div class="pulse-ring"></div>
+      <div style="font-size:28px">📧</div>
+    </div>
+    <div style="margin-top:20px;padding:14px 16px;background:rgba(108,99,255,0.08);border:1px solid rgba(108,99,255,0.2);border-radius:10px;font-size:12px;color:var(--muted)">
+      Código enviado: <strong id="waiting-codigo" style="font-family:var(--mono);color:var(--accent)"></strong>
+    </div>
+    <div style="margin-top:12px;font-size:12px;color:var(--muted)">
+      ¿Ya te aprobaron? <button onclick="checkApproval()" style="background:none;border:none;color:var(--accent2);cursor:pointer;font-weight:700;font-size:12px;font-family:var(--font)">Verificar ahora →</button>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS SCREEN -->
+<div id="pay-success-screen">
+  <div class="pay-success-icon">🎉</div>
+  <div class="pay-success-title">¡Pago verificado!</div>
+  <div class="pay-success-sub" id="pay-success-msg">Tu cuenta ha sido activada. Bienvenido a Academia Neuro IA.</div>
+  <button class="btn btn-primary" style="padding:12px 32px;font-size:15px" onclick="enterAppAfterPay()">Entrar al sistema →</button>
+</div>
+  <div class="auth-box">
+    <div class="auth-logo">
+      <div class="logo-mark">TES-LA PRO</div>
+      <h1>Academia <span>Neuro IA</span></h1>
+      <p>Sistema de gestión académica</p>
+    </div>
+
+    <div class="auth-tabs">
+      <div class="auth-tab active" onclick="switchAuthTab('login')">Iniciar sesión</div>
+      <div class="auth-tab" onclick="switchAuthTab('register')">Nuevo usuario</div>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="auth-pane active" id="pane-login">
+      <div class="auth-error" id="login-error"></div>
+      <div class="form-group">
+        <label>Usuario</label>
+        <input type="text" id="login-user" placeholder="Tu nombre de usuario" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <button class="btn btn-primary btn-full" onclick="doLogin()">Entrar →</button>
+    </div>
+
+    <!-- REGISTRO -->
+    <div class="auth-pane" id="pane-register">
+      <div class="auth-error" id="reg-error"></div>
+      <div class="auth-success" id="reg-success"></div>
+      <div class="form-group">
+        <label>Nombre completo</label>
+        <input type="text" id="reg-nombre" placeholder="Ej: Carlos Ramírez">
+      </div>
+      <div class="form-group">
+        <label>Correo personal</label>
+        <input type="email" id="reg-email" placeholder="ejemplo@gmail.com">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Usuario</label>
+          <input type="text" id="reg-user" placeholder="carlos_r">
+        </div>
+        <div class="form-group">
+          <label>Rol</label>
+          <select id="reg-rol">
+            <option value="docente">Docente</option>
+            <option value="coordinador">Coordinador</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input type="password" id="reg-pass" placeholder="Mínimo 6 caracteres" autocomplete="new-password">
+      </div>
+      <div class="form-group">
+        <label>Confirmar contraseña</label>
+        <input type="password" id="reg-pass2" placeholder="Repite la contraseña" autocomplete="new-password" onkeydown="if(event.key==='Enter')doRegister()">
+      </div>
+      <button class="btn btn-primary btn-full" onclick="doRegister()">Crear cuenta</button>
+    </div>
+
+    <div class="auth-footer">ERP · Plan Junior IA · Trujillo, La Libertad</div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">TES-LA PRO</div>
+    <h1>Academia<br><span>Neuro IA</span></h1>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">
+      <div class="nav-label">Principal</div>
+      <div class="nav-item active" id="nav-dashboard" onclick="navigate('dashboard', this)">
+        <span class="icon">🏠</span><span>Dashboard</span>
+      </div>
+      <div class="nav-item" id="nav-alumnos" onclick="navigate('alumnos', this)">
+        <span class="icon">👥</span><span>Alumnos</span>
+      </div>
+      <div class="nav-item" id="nav-notas" onclick="navigate('notas', this)">
+        <span class="icon">📊</span><span>Calificaciones</span>
+      </div>
+    </div>
+    <div class="nav-section" id="nav-section-programa">
+      <div class="nav-label">Programa</div>
+      <div class="nav-item" id="nav-cronograma" onclick="navigate('cronograma', this)">
+        <span class="icon">🗓️</span><span>Cronograma</span>
+      </div>
+      <div class="nav-item" id="nav-modulos" onclick="navigate('modulos', this)">
+        <span class="icon">📚</span><span>Módulos</span>
+      </div>
+      <div class="nav-item" id="nav-rubrica" onclick="navigate('rubrica', this)">
+        <span class="icon">🏆</span><span>Rúbrica</span>
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Gestión</div>
+      <div class="nav-item" id="nav-asistencia" onclick="navigate('asistencia', this)">
+        <span class="icon">✅</span><span>Asistencia</span>
+      </div>
+      <div class="nav-item" id="nav-entregables" onclick="navigate('entregables', this)">
+        <span class="icon">📁</span><span>Entregables</span>
+      </div>
+      <div class="nav-item" id="nav-certificados" onclick="navigate('certificados', this)">
+        <span class="icon">🎓</span><span>Certificados</span>
+      </div>
+      <div class="nav-item" onclick="navigate('pagos', this)" id="nav-pagos" style="display:none">
+        <span class="icon">💳</span><span>Pagos <span id="pagos-badge" style="display:none;background:var(--accent3);color:white;border-radius:100px;padding:1px 7px;font-size:10px;margin-left:4px">0</span></span>
+      </div>
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <strong>Plan Junior IA</strong><br>
+    v1.0 · 2025
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="topbar-title">Dashboard</div>
+    <div class="topbar-actions">
+      <span class="badge badge-purple">Semana 5/12</span>
+      <div class="user-badge">
+        <div class="uavatar" id="topbar-avatar">?</div>
+        <span id="topbar-username" style="color:var(--text);font-weight:500"></span>
+        <span class="badge badge-teal" id="topbar-rol" style="font-size:10px"></span>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="openModal('modal-alumno')">+ Alumno</button>
+      <button class="btn-logout" onclick="doLogout()">Salir</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- PAGE: DASHBOARD -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="page active" id="page-dashboard">
+    <div class="section-header">
+      <div>
+        <h2>Panel general <span class="grad">Plan Junior IA</span></h2>
+        <p style="color:var(--muted);font-size:13px;margin-top:4px">Cohorte Junio 2025 · 12 semanas · Trujillo, La Libertad</p>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="grid-4" style="margin-bottom:20px">
+      <div class="stat-card" style="--accent-color:#6C63FF">
+        <div class="stat-icon">👥</div>
+        <div class="stat-label">Total alumnos</div>
+        <div class="stat-value" style="color:var(--accent)">8</div>
+        <div class="stat-sub">1 en riesgo de asistencia</div>
+      </div>
+      <div class="stat-card" style="--accent-color:#00E5C3">
+        <div class="stat-icon">📊</div>
+        <div class="stat-label">Promedio general</div>
+        <div class="stat-value" style="color:var(--accent2)">16.4</div>
+        <div class="stat-sub">↑ 0.8 respecto a semana 4</div>
+      </div>
+      <div class="stat-card" style="--accent-color:#FFD166">
+        <div class="stat-icon">✅</div>
+        <div class="stat-label">Entregables recibidos</div>
+        <div class="stat-value" style="color:var(--gold)">34</div>
+        <div class="stat-sub">6 pendientes de revisión</div>
+      </div>
+      <div class="stat-card" style="--accent-color:#FF6B6B">
+        <div class="stat-icon">🗓️</div>
+        <div class="stat-label">Semana actual</div>
+        <div class="stat-value" style="color:var(--accent3)">5</div>
+        <div class="stat-sub">Módulo 3 — APIs de IA</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:20px">
+      <!-- ALUMNOS RÁPIDO -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Estado de alumnos</div>
+          <button class="btn btn-ghost btn-sm" onclick="navigate('alumnos', null)">Ver todos →</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Alumno</th>
+                <th>Promedio</th>
+                <th>Asist.</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="dash-alumnos"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- MÓDULO ACTUAL -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Módulo actual — Semana 5</div>
+          <span class="chip chip-purple">Módulo 3</span>
+        </div>
+        <div class="alert alert-info">
+          📌 Esta semana: <strong>API de Claude</strong> — Primera llamada, system prompt e historial de conversación.
+        </div>
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-dot done">✓</div>
+            <div class="timeline-content">
+              <div class="timeline-title">Módulo 1 — ¿Qué es la IA?</div>
+              <div class="timeline-meta">Sem 1–2 · Completado · Promedio: 17.1</div>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot done">✓</div>
+            <div class="timeline-content">
+              <div class="timeline-title">Módulo 2 — Python para IA</div>
+              <div class="timeline-meta">Sem 3–4 · Completado · Promedio: 16.2</div>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot active">🤖</div>
+            <div class="timeline-content">
+              <div class="timeline-title">Módulo 3 — APIs de IA</div>
+              <div class="timeline-meta">Sem 5–6 · En progreso</div>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot">🎨</div>
+            <div class="timeline-content">
+              <div class="timeline-title">Módulo 4 — IA Generativa</div>
+              <div class="timeline-meta">Sem 7–8 · Próximamente</div>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot">🚀</div>
+            <div class="timeline-content">
+              <div class="timeline-title">Módulo 5 — Proyecto Final</div>
+              <div class="timeline-meta">Sem 9–12 · Próximamente</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ENTREGABLES PENDIENTES -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Entregables pendientes de revisión</div>
+        <button class="btn btn-ghost btn-sm" onclick="navigate('entregables', null)">Ver todos →</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Alumno</th><th>Entregable</th><th>Módulo</th><th>Enviado</th><th>Acción</th></tr>
+          </thead>
+          <tbody id="dash-entregables"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- PAGE: ALUMNOS -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="page" id="page-alumnos">
+    <div class="section-header">
+      <h2>Alumnos</h2>
+      <div style="display:flex;gap:8px">
+        <div class="search-wrap" style="width:220px">
+          <span class="search-icon">🔍</span>
+          <input type="text" placeholder="Buscar alumno..." id="search-alumno" oninput="filtrarAlumnos()">
+        </div>
+        <button class="btn btn-primary" onclick="openModal('modal-alumno')">+ Nuevo alumno</button>
+      </div>
+    </div>
+    <div class="grid-3" id="grid-alumnos"></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- PAGE: NOTAS -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="page" id="page-notas">
+    <div class="section-header">
+      <h2>Calificaciones</h2>
+      <div style="display:flex;gap:8px">
+        <select id="sel-alumno-nota" onchange="renderNotasAlumno()" style="width:200px">
+          <option value="">— Seleccionar alumno —</option>
+        </select>
+        <button class="btn btn-primary" onclick="guardarNotas()">💾 Guardar notas</button>
+      </div>
+    </div>
+    <div id="notas-content">
+      <div class="empty-state">
+        <div class="empty-icon">📊</div>
+        <p>Selecciona un alumno para ver y editar sus notas.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- PAGE: CRONOGRAMA -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="page" id="page-cronograma">
+    <div class="section-header">
+      <h2>Cronograma — 12 Semanas</h2>
+      <span class="chip chip-purple">Semana actual: 5</span>
+    </div>
+    <div id="cronograma-content"></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- PAGE: MÓDULOS -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="page" id="page-modulos">
+    <div class="section-header"><h2>Módulos del programa</h2></div>
+    <div id="modulos-content"></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- PAGE: RÚBRICA -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="page" id="page-rubrica">
+    <div class="section-header"><h2>Rúbrica de evaluación</h2></div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-header"><div class="card-title">Niveles de calificación</div></div>
+      <div class="rubric-level" style="background:rgba(255,209,102,0.08);border-color:rgba(255,209,102,0.3)">
+        <div class="rubric-icon">🏆</div>
+        <div class="rubric-range" style="color:var(--gold)">18–20</div>
+        <div><strong>Excelente</strong> — <span class="rubric-desc">Supera los objetivos. Trabajo autónomo y creativo.</span></div>
+      </div>
+      <div class="rubric-level" style="background:rgba(0,229,195,0.08);border-color:rgba(0,229,195,0.2)">
+        <div class="rubric-icon">✅</div>
+        <div class="rubric-range" style="color:var(--accent2)">15–17</div>
+        <div><strong>Bueno</strong> — <span class="rubric-desc">Cumple todos los objetivos con solidez.</span></div>
+      </div>
+      <div class="rubric-level" style="background:rgba(108,99,255,0.08);border-color:rgba(108,99,255,0.2)">
+        <div class="rubric-icon">⚠️</div>
+        <div class="rubric-range" style="color:var(--accent)">11–14</div>
+        <div><strong>Regular</strong> — <span class="rubric-desc">Cumple los objetivos mínimos con apoyo.</span></div>
+      </div>
+      <div class="rubric-level" style="background:rgba(255,107,107,0.08);border-color:rgba(255,107,107,0.2)">
+        <div class="rubric-icon">❌</div>
+        <div class="rubric-range" style="color:var(--accent3)">0–10</div>
+        <div><strong>En proceso</strong> — <span class="rubric-desc">No alcanza los objetivos mínimos del módulo.</span></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-header"><div class="card-title">Peso por criterio</div></div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+            <span>Participación en clases</span><span style="color:var(--accent);font-weight:600;font-family:var(--mono)">20%</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:20%;background:var(--accent)"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+            <span>Entregables semanales</span><span style="color:var(--accent2);font-weight:600;font-family:var(--mono)">30%</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:30%;background:var(--accent2)"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+            <span>Proyecto final (funcionalidad)</span><span style="color:var(--gold);font-weight:600;font-family:var(--mono)">30%</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:30%;background:var(--gold)"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+            <span>Presentación Demo Día</span><span style="color:var(--accent3);font-weight:600;font-family:var(--mono)">20%</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:20%;background:var(--accent3)"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="rubrica-modulos"></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- PAGE: ASISTENCIA -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="page" id="page-asistencia">
+    <div class="section-header">
+      <h2>Registro de asistencia</h2>
+      <div style="display:flex;gap:8px">
+        <input type="date" id="fecha-asistencia" style="width:170px">
+        <button class="btn btn-primary" onclick="guardarAsistencia()">💾 Guardar</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Clase de hoy</div></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Alumno</th><th>Asistencia</th><th>Observación</th></tr></thead>
+          <tbody id="tabla-asistencia"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="card-header"><div class="card-title">Resumen de asistencia</div></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Alumno</th><th>Clases</th><th>Presentes</th><th>%</th><th>Estado</th></tr></thead>
+          <tbody id="resumen-asistencia"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- PAGE: ENTREGABLES -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="page" id="page-entregables">
+    <div class="section-header">
+      <h2>Entregables</h2>
+      <div style="display:flex;gap:8px">
+        <select id="filtro-estado" onchange="renderEntregables()" style="width:160px">
+          <option value="">Todos</option>
+          <option value="pendiente">Pendientes</option>
+          <option value="revisado">Revisados</option>
+          <option value="no_entregado">No entregados</option>
+        </select>
+      </div>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Alumno</th><th>Entregable</th><th>Módulo</th><th>Sem.</th><th>Estado</th><th>Nota</th><th>GitHub</th></tr></thead>
+          <tbody id="tabla-entregables"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- PAGE: CERTIFICADOS -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="page" id="page-certificados">
+    <div class="section-header"><h2>Certificados</h2></div>
+    <div class="alert alert-info">
+      📋 El certificado se otorga cuando el alumno obtiene nota ≥ 11, entrega ≥ 80% de entregables, participa en el Demo Día, tiene repositorio GitHub activo y asistencia ≥ 75%.
+    </div>
+    <div class="grid-3" id="grid-certificados"></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- PAGE: PAGOS (solo admin) -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="page" id="page-pagos">
+    <div class="section-header">
+      <div>
+        <h2>Gestión de Pagos <span class="grad">· Admin</span></h2>
+        <p style="color:var(--muted);font-size:13px;margin-top:4px">Verifica y aprueba los pagos de nuevos usuarios via Yape / Mercado Pagos</p>
+      </div>
+    </div>
+
+    <!-- STATS de pagos -->
+    <div class="grid-3" style="margin-bottom:20px">
+      <div class="stat-card" style="--accent-color:#FFD166">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-label">Pendientes</div>
+        <div class="stat-value" style="color:var(--gold)" id="admin-stat-pending">0</div>
+        <div class="stat-sub">Esperando verificación</div>
+      </div>
+      <div class="stat-card" style="--accent-color:#00E5C3">
+        <div class="stat-icon">✅</div>
+        <div class="stat-label">Aprobados</div>
+        <div class="stat-value" style="color:var(--accent2)" id="admin-stat-approved">0</div>
+        <div class="stat-sub">Acceso activado</div>
+      </div>
+      <div class="stat-card" style="--accent-color:#FF6B6B">
+        <div class="stat-icon">❌</div>
+        <div class="stat-label">Rechazados</div>
+        <div class="stat-value" style="color:var(--accent3)" id="admin-stat-rejected">0</div>
+        <div class="stat-sub">Código inválido</div>
+      </div>
+    </div>
+
+    <!-- Solicitudes pendientes -->
+    <div class="admin-pay-panel">
+      <div class="admin-pay-header">
+        <div style="font-weight:700;font-size:15px">⏳ Solicitudes pendientes de aprobación</div>
+        <button class="btn btn-ghost btn-sm" onclick="renderAdminPagos()">↺ Actualizar</button>
+      </div>
+      <div id="admin-pending-list">
+        <div style="padding:24px;text-align:center;color:var(--muted);font-size:13px">No hay solicitudes pendientes</div>
+      </div>
+    </div>
+
+    <!-- Historial -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Historial de pagos</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Usuario</th><th>Email</th><th>Plan</th><th>Código</th><th>Método</th><th>Estado</th><th>Fecha</th></tr>
+          </thead>
+          <tbody id="admin-history-table">
+            <tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px">Sin registros aún</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- MODALES -->
+<div class="modal-overlay" id="modal-alumno">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Nuevo alumno</div>
+      <button class="modal-close" onclick="closeModal('modal-alumno')">✕</button>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Nombre</label>
+        <input type="text" id="new-nombre" placeholder="Nombre del alumno">
+      </div>
+      <div class="form-group">
+        <label>Apellido</label>
+        <input type="text" id="new-apellido" placeholder="Apellido">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Edad</label>
+        <input type="number" id="new-edad" placeholder="14" min="12" max="20">
+      </div>
+      <div class="form-group">
+        <label>Ciudad</label>
+        <input type="text" id="new-ciudad" placeholder="Trujillo">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Email / WhatsApp</label>
+      <input type="text" id="new-contacto" placeholder="contacto@email.com">
+    </div>
+    <div class="form-group">
+      <label>GitHub</label>
+      <input type="text" id="new-github" placeholder="usuario-github">
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+      <button class="btn btn-ghost" onclick="closeModal('modal-alumno')">Cancelar</button>
+      <button class="btn btn-primary" onclick="agregarAlumno()">Agregar alumno</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-perfil">
+  <div class="modal" style="width:620px">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-perfil-titulo">Perfil del alumno</div>
+      <button class="modal-close" onclick="closeModal('modal-perfil')">✕</button>
+    </div>
+    <div id="modal-perfil-content"></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════════
+
+const MODULOS = [
+  { id: 1, emoji: '📘', nombre: 'Módulo 1 — ¿Qué es la IA?', semanas: '1–2', color: '#6C63FF',
+    entregables: [
+      { id: '1A', nombre: 'Mapa mental: Historia de la IA', semana: 1 },
+      { id: '1B', nombre: 'Informe: Las 5 herramientas de IA', semana: 2 },
+    ]},
+  { id: 2, emoji: '🐍', nombre: 'Módulo 2 — Python para IA', semanas: '3–4', color: '#00E5C3',
+    entregables: [
+      { id: '2A', nombre: 'Notebook de ejercicios', semana: 3 },
+      { id: '2B', nombre: 'Mini proyecto: Calculadora de notas', semana: 4 },
+    ]},
+  { id: 3, emoji: '🤖', nombre: 'Módulo 3 — APIs de IA', semanas: '5–6', color: '#FFD166',
+    entregables: [
+      { id: '3A', nombre: 'Chatbot básico con Claude', semana: 5 },
+      { id: '3B', nombre: 'Chatbot mejorado con personalidad', semana: 6 },
+    ]},
+  { id: 4, emoji: '🎨', nombre: 'Módulo 4 — IA Generativa', semanas: '7–8', color: '#FF6B6B',
+    entregables: [
+      { id: '4A', nombre: 'Galería de imágenes IA', semana: 7 },
+      { id: '4B', nombre: 'App de narración con audio IA', semana: 8 },
+    ]},
+  { id: 5, emoji: '🚀', nombre: 'Módulo 5 — Proyecto Final', semanas: '9–12', color: '#A8FF78',
+    entregables: [
+      { id: '5A', nombre: 'Propuesta de proyecto', semana: 9 },
+      { id: '5B', nombre: 'Proyecto Final funcional', semana: 11 },
+      { id: '5C', nombre: 'Presentación Demo Día', semana: 12 },
+    ]},
+];
+
+const SEMANA_ACTUAL = 5;
+
+const CRONOGRAMA = [
+  { sem: 1, mod: 1, tema: '¿Qué es la IA? Historia y contexto', entregable: 'Mapa mental de la IA', done: true },
+  { sem: 2, mod: 1, tema: 'Herramientas actuales de IA', entregable: 'Informe de herramientas', done: true },
+  { sem: 3, mod: 2, tema: 'Python básico: variables y funciones', entregable: 'Ejercicios en Colab', done: true },
+  { sem: 4, mod: 2, tema: 'Python: listas, bucles y lógica', entregable: 'Mini proyecto calculadora', done: true },
+  { sem: 5, mod: 3, tema: 'API de Claude — primeros pasos', entregable: 'Chatbot básico con Claude', done: false, active: true },
+  { sem: 6, mod: 3, tema: 'API de GPT — integración y prompts', entregable: 'Chatbot mejorado con GPT', done: false },
+  { sem: 7, mod: 4, tema: 'IA generativa — imágenes con DALL·E', entregable: 'Galería de imágenes IA', done: false },
+  { sem: 8, mod: 4, tema: 'IA generativa — audio y texto a voz', entregable: 'App de narración con IA', done: false },
+  { sem: 9, mod: 5, tema: 'Diseño del proyecto final', entregable: 'Propuesta de app', done: false },
+  { sem: 10, mod: 5, tema: 'Desarrollo del proyecto final', entregable: 'App en construcción', done: false },
+  { sem: 11, mod: 5, tema: 'Pruebas y mejoras del proyecto', entregable: 'App funcional', done: false },
+  { sem: 12, mod: 5, tema: 'Presentación final', entregable: '🏆 Demo Día', done: false },
+];
+
+const COLORES_AVATAR = ['#6C63FF','#00E5C3','#FF6B6B','#FFD166','#A8FF78','#FF9F7F','#C77DFF','#56CFE1'];
+
+let alumnos = [];
+
+
+let entregables = [];
+alumnos.forEach(a => {
+  MODULOS.forEach(m => {
+    m.entregables.forEach(e => {
+      const nota = a.notas[e.id];
+      entregables.push({
+        alumnoId: a.id,
+        alumnoNombre: `${a.nombre} ${a.apellido}`,
+        entregableId: e.id,
+        nombre: e.nombre,
+        modulo: m.id,
+        semana: e.semana,
+        estado: e.semana < SEMANA_ACTUAL ? (nota !== null ? 'revisado' : 'no_entregado') : (nota !== null ? 'revisado' : 'pendiente'),
+        nota: nota,
+        github: a.github ? `https://github.com/${a.github}` : null,
+      });
+    });
+  });
+});
+
+// ══════════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════════
+
+function initDate() {
+  const hoy = new Date().toISOString().split('T')[0];
+  document.getElementById('fecha-asistencia').value = hoy;
+}
+
+function calcPromedio(a) {
+  const vals = Object.values(a.notas).filter(v => v !== null);
+  if (!vals.length) return null;
+  return (vals.reduce((s,v) => s+v, 0) / vals.length).toFixed(1);
+}
+
+function calcAsistencia(a) {
+  const total = a.asistencia.length;
+  const pres = a.asistencia.filter(v => v === 1).length;
+  return { total, pres, pct: Math.round((pres/total)*100) };
+}
+
+function clasificar(nota) {
+  if (nota === null) return { label: '—', cls: 'chip-gray' };
+  nota = parseFloat(nota);
+  if (nota >= 18) return { label: '🏆 Excelente', cls: 'chip-gold' };
+  if (nota >= 15) return { label: '✅ Bueno', cls: 'chip-teal' };
+  if (nota >= 11) return { label: '⚠️ Regular', cls: 'chip-purple' };
+  return { label: '❌ En proceso', cls: 'chip-red' };
+}
+
+function avatarColor(i) { return COLORES_AVATAR[i % COLORES_AVATAR.length]; }
+function initials(a) { return (a.nombre[0] + a.apellido[0]).toUpperCase(); }
+
+function calcNotaFinal(a) {
+  const proms = Object.values(a.notas).filter(v => v !== null);
+  const prom = proms.length ? proms.reduce((s,v) => s+v,0)/proms.length : 0;
+  const part = a.participacion || 0;
+  // Weighted (simplified — we use promedio of delivered as entregables proxy)
+  return ((part * 0.2) + (prom * 0.8)).toFixed(1);
+}
+
+function pctEntregados(a) {
+  const total = Object.keys(a.notas).length;
+  const entregados = Object.values(a.notas).filter(v => v !== null).length;
+  return Math.round((entregados / total) * 100);
+}
+
+// ══════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════
+
+function navigate(page, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(`page-${page}`).classList.add('active');
+  if (el) el.classList.add('active');
+  else {
+    document.querySelectorAll('.nav-item').forEach(n => {
+      if (n.getAttribute('onclick')?.includes(`'${page}'`)) n.classList.add('active');
+    });
+  }
+  const titles = {
+    dashboard: 'Dashboard', alumnos: 'Alumnos', notas: 'Calificaciones',
+    cronograma: 'Cronograma', modulos: 'Módulos', rubrica: 'Rúbrica',
+    asistencia: 'Asistencia', entregables: 'Entregables', certificados: 'Certificados',
+    pagos: '💳 Gestión de Pagos'
+  };
+  document.getElementById('topbar-title').textContent = titles[page] || page;
+  renderPage(page);
+}
+
+function renderPage(page) {
+  if (page === 'dashboard') renderDashboard();
+  else if (page === 'alumnos') renderAlumnos();
+  else if (page === 'notas') renderNota_init();
+  else if (page === 'cronograma') renderCronograma();
+  else if (page === 'modulos') renderModulos();
+  else if (page === 'rubrica') renderRubrica();
+  else if (page === 'asistencia') renderAsistencia();
+  else if (page === 'entregables') renderEntregables();
+  else if (page === 'certificados') renderCertificados();
+  else if (page === 'pagos') renderAdminPagos();
+}
+
+// ══════════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════════
+
+function renderDashboard() {
+  // alumnos rápido
+  const tbody = document.getElementById('dash-alumnos');
+  tbody.innerHTML = alumnos.map((a, i) => {
+    const prom = calcPromedio(a);
+    const asist = calcAsistencia(a);
+    const cls = clasificar(prom);
+    return `<tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="avatar" style="background:${avatarColor(i)}">${initials(a)}</div>
+          <div><div style="font-weight:600">${a.nombre} ${a.apellido}</div><div style="font-size:11px;color:var(--muted)">${a.github}</div></div>
+        </div>
+      </td>
+      <td><span style="font-family:var(--mono);font-weight:700;color:${prom>=15?'var(--accent2)':prom>=11?'var(--accent)':'var(--accent3)'}">${prom || '—'}</span></td>
+      <td><span style="font-family:var(--mono)">${asist.pct}%</span></td>
+      <td><span class="chip ${cls.cls}">${cls.label}</span></td>
+    </tr>`;
+  }).join('');
+
+  // entregables pendientes
+  const tbody2 = document.getElementById('dash-entregables');
+  const pend = entregables.filter(e => e.estado === 'pendiente' || e.estado === 'no_entregado').slice(0, 6);
+  tbody2.innerHTML = pend.map(e => `
+    <tr>
+      <td><strong>${e.alumnoNombre}</strong></td>
+      <td>${e.nombre}</td>
+      <td><span class="chip chip-purple">Módulo ${e.modulo}</span></td>
+      <td><span style="font-family:var(--mono)">Sem. ${e.semana}</span></td>
+      <td><span class="chip ${e.estado==='pendiente'?'chip-gold':'chip-red'}">${e.estado==='pendiente'?'⏳ Pendiente':'❌ No entregado'}</span></td>
+    </tr>
+  `).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px">No hay entregables pendientes</td></tr>';
+}
+
+// ══════════════════════════════════════════════════
+// ALUMNOS
+// ══════════════════════════════════════════════════
+
+function renderAlumnos(filtro = '') {
+  const grid = document.getElementById('grid-alumnos');
+  const lista = filtro ? alumnos.filter(a =>
+    `${a.nombre} ${a.apellido}`.toLowerCase().includes(filtro.toLowerCase())
+  ) : alumnos;
+
+  grid.innerHTML = lista.map((a, i) => {
+    const prom = calcPromedio(a);
+    const asist = calcAsistencia(a);
+    const cls = clasificar(prom);
+    const pctE = pctEntregados(a);
+    const idx = alumnos.indexOf(a);
+    return `
+    <div class="card" style="cursor:pointer" onclick="verPerfil(${a.id})">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+        <div class="avatar" style="background:${avatarColor(idx)};width:44px;height:44px;font-size:16px">${initials(a)}</div>
+        <div>
+          <div style="font-weight:700;font-size:15px">${a.nombre} ${a.apellido}</div>
+          <div style="font-size:12px;color:var(--muted)">${a.edad} años · ${a.ciudad}</div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:12px">
+        <div style="text-align:center">
+          <div style="font-family:var(--mono);font-size:22px;font-weight:700;color:${prom>=15?'var(--accent2)':prom>=11?'var(--accent)':'var(--accent3)'}">${prom||'—'}</div>
+          <div style="font-size:11px;color:var(--muted)">Promedio</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-family:var(--mono);font-size:22px;font-weight:700;color:${asist.pct>=75?'var(--accent2)':'var(--accent3)'}">${asist.pct}%</div>
+          <div style="font-size:11px;color:var(--muted)">Asistencia</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-family:var(--mono);font-size:22px;font-weight:700;color:var(--accent)">${pctE}%</div>
+          <div style="font-size:11px;color:var(--muted)">Entregables</div>
+        </div>
+      </div>
+      <div style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:4px">
+          <span>Avance general</span><span>${pctE}%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pctE}%"></div></div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span class="chip ${cls.cls}">${cls.label}</span>
+        <a href="https://github.com/${a.github}" target="_blank" style="font-size:11px;color:var(--muted);text-decoration:none" onclick="event.stopPropagation()">⌨ ${a.github}</a>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filtrarAlumnos() {
+  const q = document.getElementById('search-alumno').value;
+  renderAlumnos(q);
+}
+
+function verPerfil(id) {
+  const a = alumnos.find(x => x.id === id);
+  const idx = alumnos.indexOf(a);
+  const prom = calcPromedio(a);
+  const asist = calcAsistencia(a);
+
+  document.getElementById('modal-perfil-titulo').textContent = `${a.nombre} ${a.apellido}`;
+
+  let notasHTML = MODULOS.map(m => `
+    <div style="margin-bottom:8px">
+      <div style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px">${m.emoji} ${m.nombre}</div>
+      ${m.entregables.map(e => {
+        const n = a.notas[e.id];
+        const cls = clasificar(n);
+        return `<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)">
+          <span style="font-size:13px">${e.id} — ${e.nombre}</span>
+          <span class="chip ${cls.cls}">${n !== null ? n+'/20' : '—'}</span>
+        </div>`;
+      }).join('')}
+    </div>
+  `).join('');
+
+  document.getElementById('modal-perfil-content').innerHTML = `
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
+      <div class="avatar" style="background:${avatarColor(idx)};width:56px;height:56px;font-size:20px">${initials(a)}</div>
+      <div>
+        <div style="font-size:13px;color:var(--muted)">${a.edad} años · ${a.ciudad}</div>
+        <div style="font-size:13px;color:var(--muted)">${a.contacto}</div>
+        <a href="https://github.com/${a.github}" target="_blank" style="font-size:13px;color:var(--accent)">github.com/${a.github}</a>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:16px">
+        <div style="text-align:center"><div style="font-family:var(--mono);font-size:24px;font-weight:700;color:var(--accent2)">${prom||'—'}</div><div style="font-size:11px;color:var(--muted)">Promedio</div></div>
+        <div style="text-align:center"><div style="font-family:var(--mono);font-size:24px;font-weight:700;color:${asist.pct>=75?'var(--accent2)':'var(--accent3)'}">${asist.pct}%</div><div style="font-size:11px;color:var(--muted)">Asistencia</div></div>
+      </div>
+    </div>
+    <div style="font-weight:600;margin-bottom:10px">Notas por entregable</div>
+    ${notasHTML}
+  `;
+  openModal('modal-perfil');
+}
+
+// ══════════════════════════════════════════════════
+// NOTAS
+// ══════════════════════════════════════════════════
+
+function renderNota_init() {
+  const sel = document.getElementById('sel-alumno-nota');
+  sel.innerHTML = '<option value="">— Seleccionar alumno —</option>' +
+    alumnos.map(a => `<option value="${a.id}">${a.nombre} ${a.apellido}</option>`).join('');
+  document.getElementById('notas-content').innerHTML = `<div class="empty-state"><div class="empty-icon">📊</div><p>Selecciona un alumno para ver y editar sus notas.</p></div>`;
+}
+
+function renderNotasAlumno() {
+  const id = parseInt(document.getElementById('sel-alumno-nota').value);
+  if (!id) return;
+  const a = alumnos.find(x => x.id === id);
+
+  const modulosHTML = MODULOS.map(m => `
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-header">
+        <div class="card-title">${m.emoji} ${m.nombre}</div>
+        <span class="chip chip-gray">Sem. ${m.semanas}</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Entregable</th><th>Semana</th><th>Nota /20</th><th>Nivel</th></tr></thead>
+          <tbody>
+            ${m.entregables.map(e => {
+              const n = a.notas[e.id];
+              const cls = clasificar(n);
+              return `<tr>
+                <td>${e.id} — ${e.nombre}</td>
+                <td><span style="font-family:var(--mono)">${e.semana}</span></td>
+                <td><input class="nota-input" type="number" min="0" max="20" value="${n !== null ? n : ''}" placeholder="—" data-alumno="${a.id}" data-entregable="${e.id}" onchange="actualizarNota(this)"></td>
+                <td><span class="chip ${cls.cls}" id="chip-${a.id}-${e.id}">${cls.label}</span></td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `).join('');
+
+  const prom = calcPromedio(a);
+  const cls = clasificar(prom);
+
+  document.getElementById('notas-content').innerHTML = `
+    <div class="card" style="margin-bottom:16px;background:linear-gradient(135deg,rgba(108,99,255,0.1),rgba(0,229,195,0.05))">
+      <div style="display:flex;align-items:center;gap:20px">
+        <div style="text-align:center">
+          <div style="font-family:var(--mono);font-size:36px;font-weight:700;color:var(--accent2)">${prom || '—'}</div>
+          <div style="font-size:12px;color:var(--muted)">Promedio actual</div>
+        </div>
+        <div style="flex:1">
+          <div style="font-size:16px;font-weight:700;margin-bottom:4px">${a.nombre} ${a.apellido}</div>
+          <span class="chip ${cls.cls}">${cls.label}</span>
+          <div style="margin-top:10px">
+            <div class="progress-bar"><div class="progress-fill" style="width:${pctEntregados(a)}%"></div></div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px">${pctEntregados(a)}% de entregables completados</div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:4px">Participación</div>
+          <input class="nota-input" type="number" min="0" max="20" value="${a.participacion||''}" placeholder="—" onchange="alumnos.find(x=>x.id==${a.id}).participacion=parseFloat(this.value)||0;renderNotasAlumno()">
+        </div>
+      </div>
+    </div>
+    ${modulosHTML}
+  `;
+}
+
+function actualizarNota(input) {
+  const alumnoId = parseInt(input.dataset.alumno);
+  const entId = input.dataset.entregable;
+  const val = input.value.trim() === '' ? null : parseFloat(input.value);
+  const a = alumnos.find(x => x.id === alumnoId);
+  a.notas[entId] = val;
+
+  // update chip
+  const cls = clasificar(val);
+  const chip = document.getElementById(`chip-${alumnoId}-${entId}`);
+  if (chip) { chip.className = `chip ${cls.cls}`; chip.textContent = cls.label; }
+
+  // update entregables data
+  const ent = entregables.find(e => e.alumnoId === alumnoId && e.entregableId === entId);
+  if (ent) { ent.nota = val; ent.estado = val !== null ? 'revisado' : (ent.semana < SEMANA_ACTUAL ? 'no_entregado' : 'pendiente'); }
+}
+
+function guardarNotas() {
+  const toast = document.createElement('div');
+  toast.style.cssText = 'position:fixed;bottom:24px;right:24px;background:var(--accent2);color:#000;font-weight:700;padding:12px 20px;border-radius:8px;z-index:999;font-size:13px;animation:fadeIn 0.2s';
+  toast.textContent = '✅ Notas guardadas correctamente';
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 2500);
+  renderNotasAlumno();
+}
+
+// ══════════════════════════════════════════════════
+// CRONOGRAMA
+// ══════════════════════════════════════════════════
+
+function renderCronograma() {
+  const modColors = {1:'#6C63FF',2:'#00E5C3',3:'#FFD166',4:'#FF6B6B',5:'#A8FF78'};
+  const modEmojis = {1:'📘',2:'🐍',3:'🤖',4:'🎨',5:'🚀'};
+  document.getElementById('cronograma-content').innerHTML = CRONOGRAMA.map(s => `
+    <div class="week-card" style="${s.active ? 'border-color:rgba(108,99,255,0.5);box-shadow:0 0 0 2px rgba(108,99,255,0.15)' : ''}">
+      <div class="week-card-header" onclick="toggleWeek(this)">
+        <div class="week-badge" style="${s.done?'background:rgba(0,229,195,0.15);color:var(--accent2)':s.active?'background:rgba(108,99,255,0.2);color:var(--accent)':''}">Sem. ${s.sem}</div>
+        <div style="width:28px;height:28px;border-radius:50%;background:${modColors[s.mod]}22;display:flex;align-items:center;justify-content:center;font-size:14px">${modEmojis[s.mod]}</div>
+        <div style="flex:1">
+          <div style="font-weight:600;font-size:13.5px">${s.tema}</div>
+          <div style="font-size:12px;color:var(--muted)">Módulo ${s.mod}</div>
+        </div>
+        ${s.active ? '<span class="chip chip-purple">En curso</span>' : s.done ? '<span class="chip chip-teal">✓ Completada</span>' : '<span class="chip chip-gray">Próxima</span>'}
+        <span style="color:var(--muted);font-size:12px">▾</span>
+      </div>
+      <div class="week-card-body">
+        <div style="display:flex;gap:16px;margin-bottom:12px">
+          <div class="card" style="padding:12px;flex:1">
+            <div style="font-size:11px;color:var(--muted);margin-bottom:4px">ENTREGABLE</div>
+            <div style="font-weight:600">📝 ${s.entregable}</div>
+          </div>
+          <div class="card" style="padding:12px;flex:1">
+            <div style="font-size:11px;color:var(--muted);margin-bottom:4px">SESIONES</div>
+            <div style="font-weight:600">3 × 1.5 h = 4.5 h</div>
+          </div>
+        </div>
+        ${s.active ? `<div class="alert alert-info">🔴 Clase en curso esta semana. Asegúrate de registrar asistencia.</div>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleWeek(header) {
+  const body = header.nextElementSibling;
+  body.classList.toggle('open');
+}
+
+// ══════════════════════════════════════════════════
+// MÓDULOS
+// ══════════════════════════════════════════════════
+
+function renderModulos() {
+  const estados = {1:'done',2:'done',3:'active',4:'',5:''};
+  document.getElementById('modulos-content').innerHTML = MODULOS.map(m => {
+    const st = estados[m.id];
+    return `
+    <div class="card" style="margin-bottom:16px;border-color:${st==='active'?`rgba(108,99,255,0.4)`:'var(--border)'}">
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px">
+        <div style="font-size:36px">${m.emoji}</div>
+        <div style="flex:1">
+          <div style="font-size:17px;font-weight:700">${m.nombre}</div>
+          <div style="font-size:13px;color:var(--muted)">Semanas ${m.semanas}</div>
+        </div>
+        <span class="chip ${st==='done'?'chip-teal':st==='active'?'chip-purple':'chip-gray'}">${st==='done'?'✓ Completado':st==='active'?'En progreso':'Próximamente'}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
+        ${m.entregables.map(e => {
+          const notas = alumnos.map(a => a.notas[e.id]).filter(n => n !== null);
+          const promE = notas.length ? (notas.reduce((s,v)=>s+v,0)/notas.length).toFixed(1) : '—';
+          return `<div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px">
+            <div style="font-weight:600;font-size:13px;margin-bottom:4px">${e.id} — ${e.nombre}</div>
+            <div style="font-size:11px;color:var(--muted)">Semana ${e.semana}</div>
+            <div style="margin-top:8px;font-family:var(--mono);font-size:18px;font-weight:700;color:var(--accent2)">${promE}</div>
+            <div style="font-size:10px;color:var(--muted)">Promedio grupo</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════
+// RÚBRICA
+// ══════════════════════════════════════════════════
+
+function renderRubrica() {
+  document.getElementById('rubrica-modulos').innerHTML = MODULOS.map(m => `
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-header">
+        <div class="card-title">${m.emoji} ${m.nombre}</div>
+        <span style="font-family:var(--mono);font-size:12px;color:var(--muted)">Sem. ${m.semanas}</span>
+      </div>
+      ${m.entregables.map(e => `
+        <div style="padding:12px;background:var(--bg);border-radius:8px;margin-bottom:8px">
+          <div style="font-weight:600;margin-bottom:8px">Entregable ${e.id} — ${e.nombre}</div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
+            ${[
+              {label:'🏆 Excelente',range:'18–20',color:'var(--gold)'},
+              {label:'✅ Bueno',range:'15–17',color:'var(--accent2)'},
+              {label:'⚠️ Regular',range:'11–14',color:'var(--accent)'},
+              {label:'❌ En proceso',range:'0–10',color:'var(--accent3)'},
+            ].map(n => `
+              <div style="text-align:center;padding:8px;background:var(--card);border-radius:6px;border:1px solid var(--border)">
+                <div style="font-size:13px;margin-bottom:2px">${n.label}</div>
+                <div style="font-family:var(--mono);font-weight:700;font-size:13px;color:${n.color}">${n.range}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+// ══════════════════════════════════════════════════
+// ASISTENCIA
+// ══════════════════════════════════════════════════
+
+function renderAsistencia() {
+  const tbody = document.getElementById('tabla-asistencia');
+  tbody.innerHTML = alumnos.map((a, i) => `
+    <tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="avatar" style="background:${avatarColor(i)}">${initials(a)}</div>
+          <span>${a.nombre} ${a.apellido}</span>
+        </div>
+      </td>
+      <td>
+        <div style="display:flex;gap:8px">
+          <label style="display:flex;align-items:center;gap:4px;cursor:pointer">
+            <input type="radio" name="asist-${a.id}" value="1" checked style="width:auto"> Presente
+          </label>
+          <label style="display:flex;align-items:center;gap:4px;cursor:pointer">
+            <input type="radio" name="asist-${a.id}" value="0" style="width:auto"> Ausente
+          </label>
+        </div>
+      </td>
+      <td><input type="text" placeholder="Observación..." style="max-width:200px"></td>
+    </tr>
+  `).join('');
+
+  // Resumen
+  const tbody2 = document.getElementById('resumen-asistencia');
+  tbody2.innerHTML = alumnos.map((a, i) => {
+    const asist = calcAsistencia(a);
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:8px"><div class="avatar" style="background:${avatarColor(i)}">${initials(a)}</div>${a.nombre} ${a.apellido}</div></td>
+      <td>${asist.total}</td>
+      <td>${asist.pres}</td>
+      <td><span style="font-family:var(--mono);font-weight:700;color:${asist.pct>=75?'var(--accent2)':'var(--accent3)'}">${asist.pct}%</span></td>
+      <td><span class="chip ${asist.pct>=75?'chip-teal':'chip-red'}">${asist.pct>=75?'✅ OK':'⚠️ Riesgo'}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function guardarAsistencia() {
+  alumnos.forEach(a => {
+    const radios = document.querySelectorAll(`input[name="asist-${a.id}"]`);
+    let val = 1;
+    radios.forEach(r => { if (r.checked) val = parseInt(r.value); });
+    a.asistencia.push(val);
+  });
+  const toast = document.createElement('div');
+  toast.style.cssText = 'position:fixed;bottom:24px;right:24px;background:var(--accent2);color:#000;font-weight:700;padding:12px 20px;border-radius:8px;z-index:999;font-size:13px';
+  toast.textContent = '✅ Asistencia registrada';
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 2000);
+  renderAsistencia();
+}
+
+// ══════════════════════════════════════════════════
+// ENTREGABLES
+// ══════════════════════════════════════════════════
+
+function renderEntregables() {
+  const filtro = document.getElementById('filtro-estado').value;
+  let lista = filtro ? entregables.filter(e => e.estado === filtro) : entregables;
+
+  document.getElementById('tabla-entregables').innerHTML = lista.map(e => {
+    const cls = clasificar(e.nota);
+    return `<tr>
+      <td><strong>${e.alumnoNombre}</strong></td>
+      <td>${e.nombre}</td>
+      <td><span class="chip chip-purple">M${e.modulo}</span></td>
+      <td><span style="font-family:var(--mono)">${e.semana}</span></td>
+      <td><span class="chip ${e.estado==='revisado'?'chip-teal':e.estado==='pendiente'?'chip-gold':'chip-red'}">
+        ${e.estado==='revisado'?'✅ Revisado':e.estado==='pendiente'?'⏳ Pendiente':'❌ No entregado'}
+      </span></td>
+      <td>${e.nota !== null ? `<span style="font-family:var(--mono);font-weight:700">${e.nota}/20</span>` : '—'}</td>
+      <td>${e.github ? `<a href="${e.github}" target="_blank" style="color:var(--accent);font-size:12px">Ver repo →</a>` : '<span style="color:var(--muted)">—</span>'}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px">No hay entregables</td></tr>';
+}
+
+// ══════════════════════════════════════════════════
+// CERTIFICADOS
+// ══════════════════════════════════════════════════
+
+function renderCertificados() {
+  const grid = document.getElementById('grid-certificados');
+  grid.innerHTML = alumnos.map((a, i) => {
+    const prom = parseFloat(calcPromedio(a)) || 0;
+    const asist = calcAsistencia(a);
+    const pctE = pctEntregados(a);
+    // criteria
+    const c1 = prom >= 11;
+    const c2 = pctE >= 80;
+    const c3 = asist.pct >= 75;
+    const c4 = !!a.github;
+    const certifica = c1 && c2 && c3 && c4;
+    const score = [c1,c2,c3,c4].filter(Boolean).length;
+
+    return `<div class="card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+        <div class="avatar" style="background:${avatarColor(i)};width:40px;height:40px">${initials(a)}</div>
+        <div>
+          <div style="font-weight:700">${a.nombre} ${a.apellido}</div>
+          <div style="font-size:12px;color:var(--muted)">${a.contacto}</div>
+        </div>
+      </div>
+      <div style="text-align:center;margin-bottom:14px">
+        <div style="font-size:40px">${certifica ? '🎓' : '⏳'}</div>
+        <div style="font-family:var(--mono);font-size:20px;font-weight:700;color:${certifica?'var(--gold)':'var(--muted)'}">${certifica ? 'CERTIFICA' : 'EN PROCESO'}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:12px">
+        <div>${c1?'✅':'❌'} Nota ≥ 11 — <strong>${prom}</strong></div>
+        <div>${c2?'✅':'❌'} Entregables ≥ 80% — <strong>${pctE}%</strong></div>
+        <div>${c3?'✅':'❌'} Asistencia ≥ 75% — <strong>${asist.pct}%</strong></div>
+        <div>${c4?'✅':'❌'} GitHub activo — <strong>${a.github || 'No registrado'}</strong></div>
+      </div>
+      <div style="margin-top:12px">
+        <div class="progress-bar"><div class="progress-fill" style="width:${score*25}%;background:${certifica?'var(--gold)':'var(--accent)'}"></div></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px">${score}/4 criterios cumplidos</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════
+// ALUMNO NUEVO
+// ══════════════════════════════════════════════════
+
+function agregarAlumno() {
+  const nombre  = document.getElementById('new-nombre').value.trim();
+  const apellido= document.getElementById('new-apellido').value.trim();
+  const edad    = parseInt(document.getElementById('new-edad').value) || 14;
+  const ciudad  = document.getElementById('new-ciudad').value.trim() || 'Trujillo';
+  const contacto= document.getElementById('new-contacto').value.trim();
+  const github  = document.getElementById('new-github').value.trim();
+
+  if (!nombre || !apellido) { alert('Ingresa nombre y apellido.'); return; }
+
+  const id = alumnos.length + 1;
+  const notas = {};
+  MODULOS.forEach(m => m.entregables.forEach(e => { notas[e.id] = null; }));
+
+  alumnos.push({ id, nombre, apellido, edad, ciudad, contacto, github, notas, asistencia: [], participacion: null });
+
+  // Add entregables
+  MODULOS.forEach(m => {
+    m.entregables.forEach(e => {
+      entregables.push({
+        alumnoId: id, alumnoNombre: `${nombre} ${apellido}`,
+        entregableId: e.id, nombre: e.nombre,
+        modulo: m.id, semana: e.semana,
+        estado: e.semana < SEMANA_ACTUAL ? 'no_entregado' : 'pendiente',
+        nota: null, github: github ? `https://github.com/${github}` : null,
+      });
+    });
+  });
+
+  closeModal('modal-alumno');
+  ['new-nombre','new-apellido','new-edad','new-ciudad','new-contacto','new-github'].forEach(id => document.getElementById(id).value = '');
+  renderAlumnos();
+}
+
+// ══════════════════════════════════════════════════
+// MODAL
+// ══════════════════════════════════════════════════
+
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+// ══════════════════════════════════════════════════
+// AUTH — in-memory user store (persists while page open)
+// ══════════════════════════════════════════════════
+
+// In-memory user registry: { username: { nombre, rol, pass } }
+const USERS_DB = {
+  'edu_sum': { nombre: 'Edu Sum', rol: 'admin', pass: '123SUMA', username: 'edu_sum', email: '' }
+};
+let currentUser = null;
+
+function switchAuthTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((t, i) => {
+    t.classList.toggle('active', (i === 0 && tab === 'login') || (i === 1 && tab === 'register'));
+  });
+  document.getElementById('pane-login').classList.toggle('active', tab === 'login');
+  document.getElementById('pane-register').classList.toggle('active', tab === 'register');
+  document.getElementById('login-error').classList.remove('show');
+  document.getElementById('reg-error').classList.remove('show');
+  document.getElementById('reg-success').classList.remove('show');
+}
+
+function doLogin() {
+  const user = document.getElementById('login-user').value.trim().toLowerCase();
+  const pass = document.getElementById('login-pass').value;
+  const err  = document.getElementById('login-error');
+  err.classList.remove('show');
+
+  if (!user || !pass) {
+    err.textContent = '⚠️ Ingresa usuario y contraseña.';
+    err.classList.add('show');
+    return;
+  }
+  if (!USERS_DB[user]) {
+    err.textContent = '❌ Usuario no encontrado. Crea una cuenta primero.';
+    err.classList.add('show');
+    return;
+  }
+  if (USERS_DB[user].pass !== pass) {
+    err.textContent = '❌ Contraseña incorrecta.';
+    err.classList.add('show');
+    return;
+  }
+
+  currentUser = USERS_DB[user];
+  enterApp(currentUser);
+}
+
+function doRegister() {
+  const nombre = document.getElementById('reg-nombre').value.trim();
+  const email  = document.getElementById('reg-email').value.trim();
+  const user   = document.getElementById('reg-user').value.trim().toLowerCase().replace(/\s+/g, '_');
+  const rol    = document.getElementById('reg-rol').value;
+  const pass   = document.getElementById('reg-pass').value;
+  const pass2  = document.getElementById('reg-pass2').value;
+  const err    = document.getElementById('reg-error');
+  const ok     = document.getElementById('reg-success');
+  err.classList.remove('show');
+  ok.classList.remove('show');
+
+  if (!nombre || !user || !pass) {
+    err.textContent = '⚠️ Completa todos los campos.';
+    err.classList.add('show');
+    return;
+  }
+  if (email && !email.includes('@')) {
+    err.textContent = '⚠️ Ingresa un correo válido.';
+    err.classList.add('show');
+    return;
+  }
+  if (pass.length < 4) {
+    err.textContent = '⚠️ La contraseña debe tener al menos 4 caracteres.';
+    err.classList.add('show');
+    return;
+  }
+  if (pass !== pass2) {
+    err.textContent = '❌ Las contraseñas no coinciden.';
+    err.classList.add('show');
+    return;
+  }
+  if (USERS_DB[user]) {
+    err.textContent = '❌ Ese nombre de usuario ya existe.';
+    err.classList.add('show');
+    return;
+  }
+
+  USERS_DB[user] = { nombre, rol, pass, username: user, email };
+
+  ok.textContent = `✅ Cuenta "${user}" creada. Selecciona tu plan...`;
+  ok.classList.add('show');
+  ['reg-nombre', 'reg-email', 'reg-user', 'reg-pass', 'reg-pass2'].forEach(id => document.getElementById(id).value = '');
+
+  setTimeout(() => {
+    currentUser = USERS_DB[user];
+    // Nunca puede registrarse como dueño desde aquí — todos van a pago
+    document.getElementById('auth-screen').classList.add('hidden');
+    document.getElementById('payment-screen').classList.add('visible');
+    if (email) document.getElementById('pay-email').value = email;
+  }, 1200);
+}
+
+function enterApp(userData) {
+  const ini = userData.nombre.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+  document.getElementById('topbar-avatar').textContent = ini;
+  document.getElementById('topbar-username').textContent = userData.nombre;
+  document.getElementById('auth-screen').classList.add('hidden');
+
+  const esDueño = userData.username === 'edu_sum';
+
+  // Badge de rol
+  const rolLabel = esDueño ? '👑 Dueño' : userData.rol;
+  document.getElementById('topbar-rol').textContent = rolLabel;
+
+  // ── Permisos por rol ──
+  // DUEÑO (edu_sum): ve TODO
+  // DOCENTE: dashboard, cronograma, módulos, rúbrica, asistencia, entregables
+  // COORDINADOR: dashboard, alumnos, notas, asistencia, entregables, certificados
+
+  const permisos = {
+    'edu_sum':       ['dashboard','alumnos','notas','cronograma','modulos','rubrica','asistencia','entregables','certificados','pagos'],
+    'docente':       ['dashboard','cronograma','modulos','rubrica','asistencia','entregables'],
+    'coordinador':   ['dashboard','alumnos','notas','asistencia','entregables','certificados'],
+  };
+
+  const rol = esDueño ? 'edu_sum' : userData.rol;
+  const acceso = permisos[rol] || ['dashboard'];
+
+  // Ocultar/mostrar nav items
+  const navIds = ['dashboard','alumnos','notas','cronograma','modulos','rubrica','asistencia','entregables','certificados','pagos'];
+  navIds.forEach(id => {
+    const el = document.getElementById(`nav-${id}`);
+    if (!el) return;
+    el.style.display = acceso.includes(id) ? 'flex' : 'none';
+  });
+
+  // Badge de pagos pendientes (solo dueño)
+  updatePagosBadge();
+
+  // Botón + Alumno solo para dueño y coordinador
+  const btnAlumno = document.querySelector('[onclick="openModal(\'modal-alumno\')"]');
+  if (btnAlumno) btnAlumno.style.display = (esDueño || userData.rol === 'coordinador') ? '' : 'none';
+
+  renderDashboard();
+}
+
+function doLogout() {
+  currentUser = null;
+  document.getElementById('auth-screen').classList.remove('hidden');
+  document.getElementById('login-user').value = '';
+  document.getElementById('login-pass').value = '';
+  document.getElementById('login-error').classList.remove('show');
+  switchAuthTab('login');
+}
+
+// ══════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════
+
+// ══════════════════════════════════════════════════
+// PAYMENT — Mercado Pagos · Yape · Admin approval
+// ══════════════════════════════════════════════════
+
+// In-memory payment requests store
+// { username, nombre, email, plan, price, codigo, metodo, estado, fecha }
+const PAYMENT_REQUESTS = [];
+const USED_CODIGOS = new Set(); // Códigos ya usados (no reutilizables)
+
+let selectedPlan = { plan: 'mensual', price: 99 };
+
+function selectPlan(el) {
+  document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedPlan = {
+    plan: el.dataset.plan,
+    price: parseInt(el.dataset.price),
+    name: el.querySelector('.plan-name').textContent
+  };
+}
+
+function goToPayMethod() {
+  document.getElementById('pay-step-plan').style.display = 'none';
+  document.getElementById('pay-step-method').style.display = 'block';
+  document.getElementById('method-plan-label').textContent =
+    (selectedPlan.plan === 'mensual' ? 'Mensual' : 'Semestral') + ` — S/ ${selectedPlan.price}`;
+  document.getElementById('yape-amount').textContent = `S/ ${selectedPlan.price}`;
+}
+
+function backToPlan() {
+  document.getElementById('pay-step-method').style.display = 'none';
+  document.getElementById('pay-step-plan').style.display = 'block';
+}
+
+function submitCodigo() {
+  const email  = document.getElementById('pay-email').value.trim();
+  const codigo = document.getElementById('pay-codigo').value.trim().toUpperCase();
+  const err    = document.getElementById('pay-error');
+  err.classList.remove('show');
+
+  if (!email || !email.includes('@')) {
+    err.textContent = '⚠️ Ingresa un correo válido para recibir la confirmación.';
+    err.classList.add('show'); return;
+  }
+  if (!codigo || codigo.length < 6) {
+    err.textContent = '⚠️ Ingresa el código de operación de Yape / Mercado Pagos.';
+    err.classList.add('show'); return;
+  }
+  if (USED_CODIGOS.has(codigo)) {
+    err.textContent = '❌ Este código ya fue utilizado. Cada código es de un solo uso.';
+    err.classList.add('show'); return;
+  }
+
+  // Check duplicates in pending/approved requests
+  const dup = PAYMENT_REQUESTS.find(r => r.codigo === codigo);
+  if (dup) {
+    err.textContent = '❌ Este código ya fue registrado anteriormente. No se puede reutilizar.';
+    err.classList.add('show'); return;
+  }
+
+  // Save email to user
+  currentUser.email = email;
+
+  // Create pending payment request
+  const req = {
+    id: Date.now(),
+    username: currentUser.username,
+    nombre: currentUser.nombre,
+    email,
+    plan: selectedPlan.plan === 'mensual' ? 'Mensual' : 'Semestral',
+    price: selectedPlan.price,
+    codigo,
+    metodo: 'Yape / Mercado Pagos',
+    estado: 'pendiente',
+    fecha: new Date().toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' })
+  };
+  PAYMENT_REQUESTS.push(req);
+
+  // Update admin badge
+  updatePagosBadge();
+
+  // Show waiting screen
+  document.getElementById('pay-step-method').style.display = 'none';
+  document.getElementById('pay-step-waiting').style.display = 'block';
+  document.getElementById('waiting-email').textContent = email;
+  document.getElementById('waiting-codigo').textContent = codigo;
+}
+
+function checkApproval() {
+  const req = PAYMENT_REQUESTS.find(r =>
+    r.username === currentUser.username && r.estado === 'aprobado'
+  );
+  if (req) {
+    // Activate
+    document.getElementById('payment-screen').classList.remove('visible');
+    document.getElementById('pay-success-msg').textContent =
+      `Plan ${req.plan} activado. Código ${req.codigo} verificado por el administrador. ¡Bienvenido/a, ${currentUser.nombre}!`;
+    document.getElementById('pay-success-screen').classList.add('visible');
+  } else {
+    const waiting = document.getElementById('pay-step-waiting');
+    const msg = document.createElement('div');
+    msg.style.cssText = 'margin-top:12px;font-size:12px;color:var(--accent3)';
+    msg.textContent = '⏳ Aún no hay respuesta del administrador. Intenta en unos minutos.';
+    // Remove previous msg if any
+    const prev = waiting.querySelector('.check-msg');
+    if (prev) prev.remove();
+    msg.className = 'check-msg';
+    waiting.appendChild(msg);
+    setTimeout(() => msg.remove(), 3000);
+  }
+}
+
+function enterAppAfterPay() {
+  document.getElementById('pay-success-screen').classList.remove('visible');
+  enterApp(currentUser);
+}
+
+// ── ADMIN PANEL FUNCTIONS ──
+
+function updatePagosBadge() {
+  const pending = PAYMENT_REQUESTS.filter(r => r.estado === 'pendiente').length;
+  const badge = document.getElementById('pagos-badge');
+  if (pending > 0) {
+    badge.textContent = pending;
+    badge.style.display = 'inline-block';
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+function renderAdminPagos() {
+  const pending = PAYMENT_REQUESTS.filter(r => r.estado === 'pendiente');
+  const all = PAYMENT_REQUESTS;
+
+  // Stats
+  document.getElementById('admin-stat-pending').textContent = pending.length;
+  document.getElementById('admin-stat-approved').textContent = all.filter(r => r.estado === 'aprobado').length;
+  document.getElementById('admin-stat-rejected').textContent = all.filter(r => r.estado === 'rechazado').length;
+
+  // Pending list
+  const listEl = document.getElementById('admin-pending-list');
+  if (!pending.length) {
+    listEl.innerHTML = '<div style="padding:24px;text-align:center;color:var(--muted);font-size:13px">✅ No hay solicitudes pendientes</div>';
+  } else {
+    listEl.innerHTML = pending.map(r => `
+      <div class="pending-request" id="pr-${r.id}">
+        <div style="font-size:28px">💜</div>
+        <div class="pending-info">
+          <div class="pending-name">${r.nombre} <span style="font-size:11px;color:var(--muted);font-weight:400">@${r.username}</span></div>
+          <div class="pending-meta">📧 ${r.email} · Plan <strong>${r.plan}</strong> (S/ ${r.price}) · ${r.metodo} · ${r.fecha}</div>
+          <div style="margin-top:6px;display:flex;align-items:center;gap:8px">
+            <span style="font-size:11px;color:var(--muted)">Código:</span>
+            <span class="pending-code">${r.codigo}</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;color:var(--accent2)">
+            <input type="checkbox" id="chk-${r.id}" style="width:16px;height:16px;accent-color:var(--accent2)"> Pago confirmado ✓
+          </label>
+          <button class="btn-approve" onclick="approvePayment(${r.id})">✅ Aprobar y activar</button>
+          <button class="btn-reject" onclick="rejectPayment(${r.id})">❌ Rechazar</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // History table
+  const tbody = document.getElementById('admin-history-table');
+  if (!all.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px">Sin registros aún</td></tr>';
+  } else {
+    tbody.innerHTML = all.slice().reverse().map(r => {
+      const estadoChip = r.estado === 'aprobado'
+        ? '<span class="chip chip-teal">✅ Aprobado</span>'
+        : r.estado === 'rechazado'
+        ? '<span class="chip chip-red">❌ Rechazado</span>'
+        : '<span class="chip chip-gold">⏳ Pendiente</span>';
+      return `<tr>
+        <td><strong>@${r.username}</strong><br><span style="font-size:11px;color:var(--muted)">${r.nombre}</span></td>
+        <td style="font-size:12px">${r.email}</td>
+        <td><span class="chip chip-purple">${r.plan}</span></td>
+        <td><span class="pending-code" style="font-size:11px">${r.codigo}</span></td>
+        <td style="font-size:12px">${r.metodo}</td>
+        <td>${estadoChip}</td>
+        <td style="font-size:11px;color:var(--muted)">${r.fecha}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  updatePagosBadge();
+}
+
+function approvePayment(id) {
+  const chk = document.getElementById(`chk-${id}`);
+  if (!chk || !chk.checked) {
+    showToastAdmin('⚠️ Marca el checkbox "Pago confirmado" antes de aprobar.', '#FFD166');
+    return;
+  }
+
+  const req = PAYMENT_REQUESTS.find(r => r.id === id);
+  if (!req) return;
+
+  req.estado = 'aprobado';
+  USED_CODIGOS.add(req.codigo); // Mark code as used — can't be reused
+
+  showToastAdmin(`✅ Pago aprobado para @${req.username}. Acceso activado.`, 'var(--accent2)');
+  renderAdminPagos();
+
+  // If the approved user is still on waiting screen, auto-notify (simulated)
+  // In real scenario this would be a backend notification / email
+}
+
+function rejectPayment(id) {
+  const req = PAYMENT_REQUESTS.find(r => r.id === id);
+  if (!req) return;
+  req.estado = 'rechazado';
+  USED_CODIGOS.add(req.codigo); // Also mark rejected codes as used
+  showToastAdmin(`❌ Solicitud de @${req.username} rechazada.`, 'var(--accent3)');
+  renderAdminPagos();
+}
+
+function showToastAdmin(msg, color) {
+  const t = document.createElement('div');
+  t.style.cssText = `position:fixed;bottom:24px;right:24px;background:${color};color:#000;font-weight:700;padding:12px 20px;border-radius:8px;z-index:9999;font-size:13px;box-shadow:0 4px 20px rgba(0,0,0,0.4)`;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+initDate();
+// renderDashboard is called by enterApp after auth
+</script>
+</body>
+</html>
